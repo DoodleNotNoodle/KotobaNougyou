@@ -1,0 +1,2398 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcard Kotoba Pertanian Jepang (SSW / Nougyou)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --bg: #f6f8f3;
+      --surface: #ffffff;
+      --primary: #1f5135;
+      --primary-hover: #173f29;
+      --accent-soft: #e6f0ea;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --border: #dfe6dc;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+    }
+
+    .jp-text {
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", "Noto Sans JP", sans-serif;
+    }
+
+    .perspective {
+      perspective: 1200px;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .card-inner.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 30px -12px rgba(31, 81, 53, 0.14);
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(180deg, #ffffff 0%, #f2f7f3 100%);
+    }
+
+    .pill-scroll::-webkit-scrollbar {
+      height: 4px;
+    }
+    .pill-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5c7;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+  <!-- Compact Header + Inline Progress -->
+  <header class="bg-white border-b border-[#dfe6dc] shrink-0 z-20">
+    <div class="max-w-4xl mx-auto px-3 sm:px-4 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-7 h-7 rounded-lg bg-[#1f5135] text-white flex items-center justify-center font-bold text-sm shrink-0 jp-text">
+          農
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-xs sm:text-sm font-bold text-[#1e293b] truncate leading-tight">Kotoba Pertanian Jepang</h1>
+          <div class="flex items-center gap-2 mt-0.5">
+            <div class="w-16 sm:w-24 h-1.5 bg-[#e6f0ea] rounded-full overflow-hidden shrink-0">
+              <div id="progressBar" class="h-full bg-[#1f5135] rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <span id="masteredCountLabel" class="text-[10px] sm:text-[11px] font-bold text-[#1f5135] whitespace-nowrap">0 / 221 hafal</span>
+            <span id="progressPercent" class="text-[10px] sm:text-[11px] text-[#64748b] font-semibold">0%</span>
+            <button id="btnResetProgress" type="button" class="text-[10px] text-[#64748b] hover:text-red-600 underline underline-offset-2 transition whitespace-nowrap">
+              Reset
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnViewCard" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition bg-[#1f5135] text-white">
+          Kartu
+        </button>
+        <button id="btnViewList" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition bg-[#e6f0ea] text-[#1f5135] hover:bg-[#d6e7dd]">
+          Daftar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 min-h-0 max-w-4xl w-full mx-auto px-3 sm:px-4 py-2.5 flex flex-col gap-2">
+    <!-- Category Filters + Compact Controls -->
+    <section class="shrink-0 flex flex-col gap-1.5">
+      <div id="categoryFilters" class="pill-scroll flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-1.5 bg-white border border-[#dfe6dc] rounded-xl px-2.5 py-1.5">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-[#334155]">
+          <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+            <input id="toggleFurigana" type="checkbox" checked class="accent-[#1f5135] rounded" />
+            <span>Furigana</span>
+          </label>
+          <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+            <input id="toggleRomaji" type="checkbox" checked class="accent-[#1f5135] rounded" />
+            <span>Romaji</span>
+          </label>
+          <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+            <input id="toggleUnmasteredOnly" type="checkbox" class="accent-[#d97706] rounded" />
+            <span>Belum Hafal</span>
+          </label>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="btnDirection" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-semibold border border-[#dfe6dc] bg-[#f6f8f3] text-[#1e293b] hover:bg-[#e6f0ea] transition">
+            Jepang → Indonesia
+          </button>
+          <button id="btnShuffle" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-semibold border border-[#dfe6dc] bg-[#f6f8f3] text-[#1e293b] hover:bg-[#e6f0ea] transition">
+            Acak
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FLASHCARD VIEW (fits viewport without scrolling) -->
+    <section id="cardView" class="flex-1 min-h-0 flex flex-col justify-center">
+      <div id="emptyState" class="hidden bg-white border border-[#dfe6dc] rounded-2xl p-6 text-center max-w-md mx-auto">
+        <p class="text-sm font-bold text-[#1f5135] mb-1">Semua kartu di filter ini sudah hafal!</p>
+        <p class="text-xs text-[#64748b] mb-3">Matikan filter "Belum Hafal" atau pilih kategori lain.</p>
+        <button id="btnShowAllFromEmpty" type="button" class="px-3.5 py-1.5 rounded-xl bg-[#1f5135] text-white text-xs font-semibold hover:bg-[#173f29] transition">
+          Tampilkan Semua Kartu
+        </button>
+      </div>
+
+      <div id="deckStage" class="flex-1 min-h-0 flex flex-col items-center justify-center gap-2.5">
+        <!-- Counter & Status -->
+        <div class="w-full max-w-xl flex items-center justify-between text-[11px] text-[#64748b] px-1 shrink-0">
+          <span id="cardCounter" class="font-semibold">Kartu 1 / 221</span>
+          <span id="cardMasteryBadge" class="px-2 py-0.5 rounded-full font-semibold bg-[#f1f5f9] text-[#475569]">Belum dinilai</span>
+        </div>
+
+        <!-- Flip Card -->
+        <div class="w-full max-w-xl flex-1 min-h-[190px] max-h-[340px] perspective">
+          <div id="flashcard" class="card-inner cursor-pointer" role="button" tabindex="0" aria-label="Ketuk untuk membalik kartu">
+            <!-- Front Face -->
+            <div class="card-face p-4 sm:p-6">
+              <div class="flex items-center justify-between gap-2">
+                <span id="frontCategory" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#e6f0ea] text-[#1f5135]">Dasar &amp; Lahan</span>
+                <button id="btnSpeakFront" type="button" title="Dengarkan pelafalan Jepang" class="px-2 py-0.5 rounded-full text-[11px] font-semibold border border-[#dfe6dc] bg-[#f6f8f3] text-[#1f5135] hover:bg-[#e6f0ea] transition">
+                  🔊 Dengar
+                </button>
+              </div>
+
+              <div class="flex flex-col items-center justify-center text-center my-auto px-2">
+                <p id="frontSubTop" class="text-xs sm:text-sm text-[#64748b] mb-1 jp-text"></p>
+                <p id="frontMain" class="text-3xl sm:text-4xl font-bold text-[#1e293b] tracking-wide jp-text leading-tight"></p>
+                <p id="frontSubBottom" class="text-xs sm:text-sm font-medium text-[#1f5135] mt-2"></p>
+              </div>
+
+              <p class="text-center text-[10px] sm:text-[11px] text-[#94a3b8]">Ketuk kartu / tekan <span class="px-1 py-0.5 rounded bg-[#f1f5f9] text-[#64748b] font-mono">Spasi</span> untuk balik</p>
+            </div>
+
+            <!-- Back Face -->
+            <div class="card-face card-back p-4 sm:p-6">
+              <div class="flex items-center justify-between gap-2">
+                <span id="backCategory" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#e6f0ea] text-[#1f5135]">Arti &amp; Bacaan</span>
+                <button id="btnSpeakBack" type="button" title="Dengarkan pelafalan Jepang" class="px-2 py-0.5 rounded-full text-[11px] font-semibold border border-[#dfe6dc] bg-white text-[#1f5135] hover:bg-[#e6f0ea] transition">
+                  🔊 Dengar
+                </button>
+              </div>
+
+              <div class="flex flex-col items-center justify-center text-center my-auto px-2">
+                <p id="backMain" class="text-xl sm:text-3xl font-bold text-[#1f5135] leading-snug"></p>
+                <div class="w-10 h-0.5 bg-[#cbd5c7] my-2.5 rounded-full"></div>
+                <p id="backJp" class="text-lg sm:text-xl font-bold text-[#1e293b] jp-text"></p>
+                <p id="backReading" class="text-xs sm:text-sm text-[#475569] mt-0.5 jp-text"></p>
+                <p id="backRomaji" class="text-[11px] sm:text-xs font-medium text-[#64748b]"></p>
+              </div>
+
+              <p id="backHint" class="text-center text-[10px] sm:text-[11px] text-[#64748b]"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact Single-Row Action Controls -->
+        <div class="w-full max-w-xl grid grid-cols-4 gap-1.5 sm:gap-2 shrink-0">
+          <button id="btnPrev" type="button" class="py-2 px-2 rounded-xl border border-[#dfe6dc] bg-white text-xs font-semibold text-[#334155] hover:bg-[#f6f8f3] transition">
+            ← <span class="hidden sm:inline">Sebelum</span>
+          </button>
+          <button id="btnMarkReview" type="button" class="py-2 px-2 rounded-xl border border-amber-300 bg-amber-50 text-xs font-semibold text-amber-800 hover:bg-amber-100 transition">
+            Belum (1)
+          </button>
+          <button id="btnMarkMastered" type="button" class="py-2 px-2 rounded-xl bg-[#1f5135] text-xs font-semibold text-white hover:bg-[#173f29] transition">
+            Hafal (2)
+          </button>
+          <button id="btnNext" type="button" class="py-2 px-2 rounded-xl border border-[#dfe6dc] bg-white text-xs font-semibold text-[#334155] hover:bg-[#f6f8f3] transition">
+            <span class="hidden sm:inline">Lanjut</span> →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIST VIEW (scrolls internally inside viewport) -->
+    <section id="listView" class="hidden flex-1 min-h-0 flex flex-col gap-2">
+      <div class="shrink-0 flex items-center justify-between gap-2">
+        <input id="searchInput" type="search" placeholder="Cari kanji, hiragana, romaji, atau arti..." class="w-full sm:w-72 px-3 py-1.5 rounded-xl border border-[#dfe6dc] bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#1f5135]/30 focus:border-[#1f5135]" />
+        <span id="listCount" class="text-[11px] text-[#64748b] font-medium shrink-0"></span>
+      </div>
+      <div id="wordGrid" class="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pr-1 pb-2 content-start"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-[#1e293b] text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-30"></div>
+
+  <script>
+    const KOTOBA = [
+  {
+    "id": 1,
+    "category": "Dasar & Lahan",
+    "kanji": "農業",
+    "reading": "のうぎょう",
+    "romaji": "nougyou",
+    "meaning": "Pertanian"
+  },
+  {
+    "id": 2,
+    "category": "Dasar & Lahan",
+    "kanji": "耕種農業",
+    "reading": "こうしゅのうぎょう",
+    "romaji": "koushu nougyou",
+    "meaning": "Pertanian tanaman (pangan, sayur, buah)"
+  },
+  {
+    "id": 3,
+    "category": "Dasar & Lahan",
+    "kanji": "畜産農業",
+    "reading": "ちくさんのうぎょう",
+    "romaji": "chikusan nougyou",
+    "meaning": "Peternakan"
+  },
+  {
+    "id": 4,
+    "category": "Dasar & Lahan",
+    "kanji": "農場",
+    "reading": "のうじょう",
+    "romaji": "noujou",
+    "meaning": "Lahan pertanian / kebun besar"
+  },
+  {
+    "id": 5,
+    "category": "Dasar & Lahan",
+    "kanji": "畑",
+    "reading": "はたけ",
+    "romaji": "hatake",
+    "meaning": "Ladang / kebun kering"
+  },
+  {
+    "id": 6,
+    "category": "Dasar & Lahan",
+    "kanji": "田んぼ / 水田",
+    "reading": "たんぼ / すいでん",
+    "romaji": "tanbo / suiden",
+    "meaning": "Sawah"
+  },
+  {
+    "id": 7,
+    "category": "Dasar & Lahan",
+    "kanji": "ビニールハウス",
+    "reading": "びにーるはうす",
+    "romaji": "biniiru hausu",
+    "meaning": "Rumah kaca / greenhouse plastik"
+  },
+  {
+    "id": 8,
+    "category": "Dasar & Lahan",
+    "kanji": "露地栽培",
+    "reading": "ろじさいばい",
+    "romaji": "roji saibai",
+    "meaning": "Budidaya di lahan terbuka"
+  },
+  {
+    "id": 9,
+    "category": "Dasar & Lahan",
+    "kanji": "畝",
+    "reading": "うね",
+    "romaji": "une",
+    "meaning": "Bedengan / guludan tanah"
+  },
+  {
+    "id": 10,
+    "category": "Dasar & Lahan",
+    "kanji": "土 / 土壌",
+    "reading": "つち / どじょう",
+    "romaji": "tsuchi / dojou",
+    "meaning": "Tanah / kondisi tanah"
+  },
+  {
+    "id": 11,
+    "category": "Bagian & Gangguan",
+    "kanji": "種",
+    "reading": "たね",
+    "romaji": "tane",
+    "meaning": "Benih / biji"
+  },
+  {
+    "id": 12,
+    "category": "Bagian & Gangguan",
+    "kanji": "苗",
+    "reading": "なえ",
+    "romaji": "nae",
+    "meaning": "Bibit siap tanam"
+  },
+  {
+    "id": 13,
+    "category": "Bagian & Gangguan",
+    "kanji": "芽",
+    "reading": "め",
+    "romaji": "me",
+    "meaning": "Tunas / kecambah"
+  },
+  {
+    "id": 14,
+    "category": "Bagian & Gangguan",
+    "kanji": "根",
+    "reading": "ね",
+    "romaji": "ne",
+    "meaning": "Akar"
+  },
+  {
+    "id": 15,
+    "category": "Bagian & Gangguan",
+    "kanji": "茎",
+    "reading": "くき",
+    "romaji": "kuki",
+    "meaning": "Batang"
+  },
+  {
+    "id": 16,
+    "category": "Bagian & Gangguan",
+    "kanji": "枝",
+    "reading": "えだ",
+    "romaji": "eda",
+    "meaning": "Ranting / cabang"
+  },
+  {
+    "id": 17,
+    "category": "Bagian & Gangguan",
+    "kanji": "葉",
+    "reading": "は",
+    "romaji": "ha",
+    "meaning": "Daun"
+  },
+  {
+    "id": 18,
+    "category": "Bagian & Gangguan",
+    "kanji": "花",
+    "reading": "はな",
+    "romaji": "hana",
+    "meaning": "Bunga"
+  },
+  {
+    "id": 19,
+    "category": "Bagian & Gangguan",
+    "kanji": "実",
+    "reading": "み",
+    "romaji": "mi",
+    "meaning": "Buah / hasil tanaman"
+  },
+  {
+    "id": 20,
+    "category": "Bagian & Gangguan",
+    "kanji": "雑草",
+    "reading": "ざっそう",
+    "romaji": "zassou",
+    "meaning": "Gulma / rumput liar"
+  },
+  {
+    "id": 21,
+    "category": "Bagian & Gangguan",
+    "kanji": "害虫",
+    "reading": "がいちゅう",
+    "romaji": "gaichuu",
+    "meaning": "Hama serangga"
+  },
+  {
+    "id": 22,
+    "category": "Bagian & Gangguan",
+    "kanji": "病気",
+    "reading": "びょうき",
+    "romaji": "byouki",
+    "meaning": "Penyakit tanaman"
+  },
+  {
+    "id": 23,
+    "category": "Bagian & Gangguan",
+    "kanji": "枯れる",
+    "reading": "かれる",
+    "romaji": "kareru",
+    "meaning": "Layu / mengering mati"
+  },
+  {
+    "id": 24,
+    "category": "Bagian & Gangguan",
+    "kanji": "腐る",
+    "reading": "くさる",
+    "romaji": "kusaru",
+    "meaning": "Membusuk"
+  },
+  {
+    "id": 25,
+    "category": "Proses Kerja",
+    "kanji": "耕す",
+    "reading": "たがやす",
+    "romaji": "tagayasu",
+    "meaning": "Membajak / mengolah tanah"
+  },
+  {
+    "id": 26,
+    "category": "Proses Kerja",
+    "kanji": "種をまく",
+    "reading": "たねをまく",
+    "romaji": "tane o maku",
+    "meaning": "Menabur benih"
+  },
+  {
+    "id": 27,
+    "category": "Proses Kerja",
+    "kanji": "植える / 定植",
+    "reading": "うえる / ていしょく",
+    "romaji": "ueru / teishoku",
+    "meaning": "Menanam / pindah tanam"
+  },
+  {
+    "id": 28,
+    "category": "Proses Kerja",
+    "kanji": "水をやる / かん水",
+    "reading": "みずをやる / かんすい",
+    "romaji": "mizu o yaru / kansui",
+    "meaning": "Menyiram / irigasi"
+  },
+  {
+    "id": 29,
+    "category": "Proses Kerja",
+    "kanji": "肥料をやる / 施肥",
+    "reading": "ひりょうをやる / せひ",
+    "romaji": "hiryou o yaru / sehi",
+    "meaning": "Memupuk"
+  },
+  {
+    "id": 30,
+    "category": "Proses Kerja",
+    "kanji": "草を取る / 除草",
+    "reading": "くさをとる / じょそう",
+    "romaji": "kusa o toru / josou",
+    "meaning": "Menyiangi rumput liar"
+  },
+  {
+    "id": 31,
+    "category": "Proses Kerja",
+    "kanji": "間引く",
+    "reading": "まびく",
+    "romaji": "mabiku",
+    "meaning": "Menjarangkan tanaman"
+  },
+  {
+    "id": 32,
+    "category": "Proses Kerja",
+    "kanji": "剪定する",
+    "reading": "せんていする",
+    "romaji": "sentei suru",
+    "meaning": "Memangkas cabang / ranting"
+  },
+  {
+    "id": 33,
+    "category": "Proses Kerja",
+    "kanji": "摘果する",
+    "reading": "てきかする",
+    "romaji": "tekika suru",
+    "meaning": "Menjarangkan buah"
+  },
+  {
+    "id": 34,
+    "category": "Proses Kerja",
+    "kanji": "受粉する",
+    "reading": "じゅふんする",
+    "romaji": "jufun suru",
+    "meaning": "Melakukan penyerbukan"
+  },
+  {
+    "id": 35,
+    "category": "Proses Kerja",
+    "kanji": "消毒する / 防除",
+    "reading": "しょうどくする / ぼうじょ",
+    "romaji": "shoudoku suru / boujo",
+    "meaning": "Menyemprot / pengendalian hama"
+  },
+  {
+    "id": 36,
+    "category": "Proses Kerja",
+    "kanji": "収穫する",
+    "reading": "しゅうかくする",
+    "romaji": "shuukaku suru",
+    "meaning": "Memanen"
+  },
+  {
+    "id": 37,
+    "category": "Proses Kerja",
+    "kanji": "選別する",
+    "reading": "せんべつする",
+    "romaji": "senbetsu suru",
+    "meaning": "Menyortir (ukuran / kualitas)"
+  },
+  {
+    "id": 38,
+    "category": "Proses Kerja",
+    "kanji": "袋詰め / 箱詰め",
+    "reading": "ふくろづめ / はこづめ",
+    "romaji": "fukurozume / hakozume",
+    "meaning": "Mengemas ke kantong / kardus"
+  },
+  {
+    "id": 39,
+    "category": "Proses Kerja",
+    "kanji": "出荷する",
+    "reading": "しゅっかする",
+    "romaji": "shukka suru",
+    "meaning": "Mengirim hasil panen"
+  },
+  {
+    "id": 40,
+    "category": "Proses Kerja",
+    "kanji": "運ぶ",
+    "reading": "はこぶ",
+    "romaji": "hakobu",
+    "meaning": "Mengangkat / memindahkan barang"
+  },
+  {
+    "id": 41,
+    "category": "Proses Kerja",
+    "kanji": "片付ける",
+    "reading": "かたづける",
+    "romaji": "katazukeru",
+    "meaning": "Membereskan alat dan area kerja"
+  },
+  {
+    "id": 42,
+    "category": "Peralatan & Bahan",
+    "kanji": "肥料",
+    "reading": "ひりょう",
+    "romaji": "hiryou",
+    "meaning": "Pupuk"
+  },
+  {
+    "id": 43,
+    "category": "Peralatan & Bahan",
+    "kanji": "農薬",
+    "reading": "のうやく",
+    "romaji": "nouyaku",
+    "meaning": "Pestisida"
+  },
+  {
+    "id": 44,
+    "category": "Peralatan & Bahan",
+    "kanji": "鍬",
+    "reading": "くわ",
+    "romaji": "kuwa",
+    "meaning": "Cangkul"
+  },
+  {
+    "id": 45,
+    "category": "Peralatan & Bahan",
+    "kanji": "鎌",
+    "reading": "かま",
+    "romaji": "kama",
+    "meaning": "Sabit / arit"
+  },
+  {
+    "id": 46,
+    "category": "Peralatan & Bahan",
+    "kanji": "スコップ",
+    "reading": "すこっぷ",
+    "romaji": "sukoppu",
+    "meaning": "Sekop"
+  },
+  {
+    "id": 47,
+    "category": "Peralatan & Bahan",
+    "kanji": "鋏",
+    "reading": "はさみ",
+    "romaji": "hasami",
+    "meaning": "Gunting (panen / pangkas)"
+  },
+  {
+    "id": 48,
+    "category": "Peralatan & Bahan",
+    "kanji": "如雨露",
+    "reading": "じょうろ",
+    "romaji": "jouro",
+    "meaning": "Gembor penyiram"
+  },
+  {
+    "id": 49,
+    "category": "Peralatan & Bahan",
+    "kanji": "ホース",
+    "reading": "ほーす",
+    "romaji": "hoosu",
+    "meaning": "Selang air"
+  },
+  {
+    "id": 50,
+    "category": "Peralatan & Bahan",
+    "kanji": "一輪車",
+    "reading": "いちりんしゃ",
+    "romaji": "ichirinsha",
+    "meaning": "Gerobak dorong satu roda"
+  },
+  {
+    "id": 51,
+    "category": "Peralatan & Bahan",
+    "kanji": "コンテナ",
+    "reading": "こんてな",
+    "romaji": "kontena",
+    "meaning": "Keranjang / peti panen"
+  },
+  {
+    "id": 52,
+    "category": "Peralatan & Bahan",
+    "kanji": "マルチ",
+    "reading": "まるち",
+    "romaji": "maruchi",
+    "meaning": "Mulsa plastik"
+  },
+  {
+    "id": 53,
+    "category": "Peralatan & Bahan",
+    "kanji": "支柱",
+    "reading": "しちゅう",
+    "romaji": "shichuu",
+    "meaning": "Tiang penyangga / ajir"
+  },
+  {
+    "id": 54,
+    "category": "Mesin",
+    "kanji": "トラクター",
+    "reading": "とらくたー",
+    "romaji": "torakutaa",
+    "meaning": "Traktor"
+  },
+  {
+    "id": 55,
+    "category": "Mesin",
+    "kanji": "耕うん機",
+    "reading": "こううんき",
+    "romaji": "kouunki",
+    "meaning": "Traktor tangan / mesin bajak"
+  },
+  {
+    "id": 56,
+    "category": "Mesin",
+    "kanji": "刈払機",
+    "reading": "かりはらいき",
+    "romaji": "kariharaiki",
+    "meaning": "Mesin potong rumput"
+  },
+  {
+    "id": 57,
+    "category": "Mesin",
+    "kanji": "噴霧器",
+    "reading": "ふんむき",
+    "romaji": "funmuki",
+    "meaning": "Alat semprot (sprayer)"
+  },
+  {
+    "id": 58,
+    "category": "Mesin",
+    "kanji": "軽トラック",
+    "reading": "けいとらっく",
+    "romaji": "keitorakku",
+    "meaning": "Mobil bak kecil (kei truck)"
+  },
+  {
+    "id": 59,
+    "category": "Mesin",
+    "kanji": "フォークリフト",
+    "reading": "ふぉーくりふと",
+    "romaji": "fookurifuto",
+    "meaning": "Forklift"
+  },
+  {
+    "id": 60,
+    "category": "K3 & Lingkungan",
+    "kanji": "安全",
+    "reading": "あんぜん",
+    "romaji": "anzen",
+    "meaning": "Aman / keselamatan"
+  },
+  {
+    "id": 61,
+    "category": "K3 & Lingkungan",
+    "kanji": "危険",
+    "reading": "きけん",
+    "romaji": "kiken",
+    "meaning": "Bahaya"
+  },
+  {
+    "id": 62,
+    "category": "K3 & Lingkungan",
+    "kanji": "熱中症",
+    "reading": "ねっちゅうしょう",
+    "romaji": "necchuushou",
+    "meaning": "Heatstroke (sengatan panas)"
+  },
+  {
+    "id": 63,
+    "category": "K3 & Lingkungan",
+    "kanji": "水分補給",
+    "reading": "すいぶんほきゅう",
+    "romaji": "suibun hokyuu",
+    "meaning": "Minum untuk cegah dehidrasi"
+  },
+  {
+    "id": 64,
+    "category": "K3 & Lingkungan",
+    "kanji": "換気",
+    "reading": "かんき",
+    "romaji": "kanki",
+    "meaning": "Ventilasi / sirkulasi udara"
+  },
+  {
+    "id": 65,
+    "category": "K3 & Lingkungan",
+    "kanji": "温度 / 湿度",
+    "reading": "おんど / しつど",
+    "romaji": "ondo / shitsudo",
+    "meaning": "Suhu / kelembapan"
+  },
+  {
+    "id": 66,
+    "category": "K3 & Lingkungan",
+    "kanji": "軍手 / 手袋",
+    "reading": "ぐんて / てぶくろ",
+    "romaji": "gunte / tebukuro",
+    "meaning": "Sarung tangan kerja / sarung tangan"
+  },
+  {
+    "id": 67,
+    "category": "K3 & Lingkungan",
+    "kanji": "長靴",
+    "reading": "ながぐつ",
+    "romaji": "nagagutsu",
+    "meaning": "Sepatu bot karet"
+  },
+  {
+    "id": 68,
+    "category": "K3 & Lingkungan",
+    "kanji": "マスク / ゴーグル",
+    "reading": "ますく / ごーぐる",
+    "romaji": "masuku / googuru",
+    "meaning": "Masker / kacamata pelindung"
+  },
+  {
+    "id": 69,
+    "category": "K3 & Lingkungan",
+    "kanji": "ヘルメット",
+    "reading": "へるめっと",
+    "romaji": "herumetto",
+    "meaning": "Helm keselamatan"
+  },
+  {
+    "id": 70,
+    "category": "K3 & Lingkungan",
+    "kanji": "休憩",
+    "reading": "きゅうけい",
+    "romaji": "kyuukei",
+    "meaning": "Istirahat"
+  },
+  {
+    "id": 71,
+    "category": "K3 & Lingkungan",
+    "kanji": "傷 / 傷む",
+    "reading": "きず / いたむ",
+    "romaji": "kizu / itamu",
+    "meaning": "Lecet / memar pada hasil panen"
+  },
+  {
+    "id": 72,
+    "category": "Komoditas",
+    "kanji": "稲 / 米",
+    "reading": "いね / こめ",
+    "romaji": "ine / kome",
+    "meaning": "Padi (tanaman) / beras"
+  },
+  {
+    "id": 73,
+    "category": "Komoditas",
+    "kanji": "トマト",
+    "reading": "とまと",
+    "romaji": "tomato",
+    "meaning": "Tomat"
+  },
+  {
+    "id": 74,
+    "category": "Komoditas",
+    "kanji": "きゅうり",
+    "reading": "きゅうり",
+    "romaji": "kyuuri",
+    "meaning": "Mentimun"
+  },
+  {
+    "id": 75,
+    "category": "Komoditas",
+    "kanji": "なす",
+    "reading": "なす",
+    "romaji": "nasu",
+    "meaning": "Terung"
+  },
+  {
+    "id": 76,
+    "category": "Komoditas",
+    "kanji": "キャベツ",
+    "reading": "きゃべつ",
+    "romaji": "kyabetsu",
+    "meaning": "Kubis / kol"
+  },
+  {
+    "id": 77,
+    "category": "Komoditas",
+    "kanji": "レタス",
+    "reading": "れたす",
+    "romaji": "retasu",
+    "meaning": "Selada"
+  },
+  {
+    "id": 78,
+    "category": "Komoditas",
+    "kanji": "ほうれん草",
+    "reading": "ほうれんそう",
+    "romaji": "hourensou",
+    "meaning": "Bayam Jepang"
+  },
+  {
+    "id": 79,
+    "category": "Komoditas",
+    "kanji": "大根",
+    "reading": "だいこん",
+    "romaji": "daikon",
+    "meaning": "Lobak putih"
+  },
+  {
+    "id": 80,
+    "category": "Komoditas",
+    "kanji": "人参",
+    "reading": "にんじん",
+    "romaji": "ninjin",
+    "meaning": "Wortel"
+  },
+  {
+    "id": 81,
+    "category": "Komoditas",
+    "kanji": "玉ねぎ",
+    "reading": "たまねぎ",
+    "romaji": "tamanegi",
+    "meaning": "Bawang bombai"
+  },
+  {
+    "id": 82,
+    "category": "Komoditas",
+    "kanji": "いちご",
+    "reading": "いちご",
+    "romaji": "ichigo",
+    "meaning": "Stroberi"
+  },
+  {
+    "id": 83,
+    "category": "Komoditas",
+    "kanji": "りんご / みかん",
+    "reading": "りんご / みかん",
+    "romaji": "ringo / mikan",
+    "meaning": "Apel / jeruk mandarin"
+  },
+  {
+    "id": 84,
+    "category": "Komoditas",
+    "kanji": "ぶどう / なし",
+    "reading": "ぶどう / なし",
+    "romaji": "budou / nashi",
+    "meaning": "Anggur / pir Jepang"
+  },
+  {
+    "id": 85,
+    "category": "Cuaca & Musim",
+    "kanji": "天気",
+    "reading": "てんき",
+    "romaji": "tenki",
+    "meaning": "Cuaca"
+  },
+  {
+    "id": 86,
+    "category": "Cuaca & Musim",
+    "kanji": "晴れ / 曇り / 雨",
+    "reading": "はれ / くもり / あめ",
+    "romaji": "hare / kumori / ame",
+    "meaning": "Cerah / mendung / hujan"
+  },
+  {
+    "id": 87,
+    "category": "Cuaca & Musim",
+    "kanji": "台風",
+    "reading": "たいふう",
+    "romaji": "taifuu",
+    "meaning": "Topan / badai"
+  },
+  {
+    "id": 88,
+    "category": "Cuaca & Musim",
+    "kanji": "強風",
+    "reading": "きょうふう",
+    "romaji": "kyoufuu",
+    "meaning": "Angin kencang"
+  },
+  {
+    "id": 89,
+    "category": "Cuaca & Musim",
+    "kanji": "霜",
+    "reading": "しも",
+    "romaji": "shimo",
+    "meaning": "Embun beku (frost)"
+  },
+  {
+    "id": 90,
+    "category": "Cuaca & Musim",
+    "kanji": "干ばつ",
+    "reading": "かんばつ",
+    "romaji": "kanbatsu",
+    "meaning": "Kekeringan"
+  },
+  {
+    "id": 91,
+    "category": "Cuaca & Musim",
+    "kanji": "季節",
+    "reading": "きせつ",
+    "romaji": "kisetsu",
+    "meaning": "Musim"
+  },
+  {
+    "id": 92,
+    "category": "Cuaca & Musim",
+    "kanji": "春 / 夏 / 秋 / 冬",
+    "reading": "はる / なつ / あき / ふゆ",
+    "romaji": "haru / natsu / aki / fuyu",
+    "meaning": "Semi / panas / gugur / dingin"
+  },
+  {
+    "id": 93,
+    "category": "Cuaca & Musim",
+    "kanji": "梅雨",
+    "reading": "つゆ",
+    "romaji": "tsuyu",
+    "meaning": "Musim hujan Jepang"
+  },
+  {
+    "id": 94,
+    "category": "Cuaca & Musim",
+    "kanji": "日当たり",
+    "reading": "ひあたり",
+    "romaji": "hiatari",
+    "meaning": "Paparan sinar matahari"
+  },
+  {
+    "id": 95,
+    "category": "Tanah & Greenhouse",
+    "kanji": "有機肥料",
+    "reading": "ゆうきひりょう",
+    "romaji": "yuuki hiryou",
+    "meaning": "Pupuk organik"
+  },
+  {
+    "id": 96,
+    "category": "Tanah & Greenhouse",
+    "kanji": "化学肥料",
+    "reading": "かがくひりょう",
+    "romaji": "kagaku hiryou",
+    "meaning": "Pupuk kimia"
+  },
+  {
+    "id": 97,
+    "category": "Tanah & Greenhouse",
+    "kanji": "堆肥",
+    "reading": "たいひ",
+    "romaji": "taihi",
+    "meaning": "Kompos"
+  },
+  {
+    "id": 98,
+    "category": "Tanah & Greenhouse",
+    "kanji": "石灰",
+    "reading": "せっかい",
+    "romaji": "sekkai",
+    "meaning": "Kapur pertanian"
+  },
+  {
+    "id": 99,
+    "category": "Tanah & Greenhouse",
+    "kanji": "水はけ",
+    "reading": "みずはけ",
+    "romaji": "mizuhake",
+    "meaning": "Drainase (pembuangan air tanah)"
+  },
+  {
+    "id": 100,
+    "category": "Tanah & Greenhouse",
+    "kanji": "乾燥する",
+    "reading": "かんそうする",
+    "romaji": "kansou suru",
+    "meaning": "Mengering (tanah/daun)"
+  },
+  {
+    "id": 101,
+    "category": "Tanah & Greenhouse",
+    "kanji": "湿る",
+    "reading": "しめる",
+    "romaji": "shimeru",
+    "meaning": "Lembap / basah"
+  },
+  {
+    "id": 102,
+    "category": "Tanah & Greenhouse",
+    "kanji": "点滴チューブ",
+    "reading": "てんてきちゅーぶ",
+    "romaji": "tenteki chuubu",
+    "meaning": "Selang irigasi tetes"
+  },
+  {
+    "id": 103,
+    "category": "Tanah & Greenhouse",
+    "kanji": "暖房 / 冷房",
+    "reading": "だんぼう / れいぼう",
+    "romaji": "danbou / reibou",
+    "meaning": "Pemanas / pendingin ruangan"
+  },
+  {
+    "id": 104,
+    "category": "Tanah & Greenhouse",
+    "kanji": "遮光ネット",
+    "reading": "しゃこうねっと",
+    "romaji": "shakou netto",
+    "meaning": "Jaring peneduh matahari"
+  },
+  {
+    "id": 105,
+    "category": "Tanah & Greenhouse",
+    "kanji": "防虫ネット",
+    "reading": "ぼうちゅうねっと",
+    "romaji": "bouchuu netto",
+    "meaning": "Jaring anti serangga"
+  },
+  {
+    "id": 106,
+    "category": "Tanah & Greenhouse",
+    "kanji": "誘引する",
+    "reading": "ゆういんする",
+    "romaji": "yuuin suru",
+    "meaning": "Mengikat/mengarahkan rambatan"
+  },
+  {
+    "id": 107,
+    "category": "Sortir & Kualitas",
+    "kanji": "品質",
+    "reading": "ひんしつ",
+    "romaji": "hinshitsu",
+    "meaning": "Kualitas"
+  },
+  {
+    "id": 108,
+    "category": "Sortir & Kualitas",
+    "kanji": "大きさ / サイズ",
+    "reading": "おおきさ / さいず",
+    "romaji": "ookisa / saizu",
+    "meaning": "Ukuran"
+  },
+  {
+    "id": 109,
+    "category": "Sortir & Kualitas",
+    "kanji": "重さ",
+    "reading": "おもさ",
+    "romaji": "omosa",
+    "meaning": "Berat"
+  },
+  {
+    "id": 110,
+    "category": "Sortir & Kualitas",
+    "kanji": "形",
+    "reading": "かたち",
+    "romaji": "katachi",
+    "meaning": "Bentuk"
+  },
+  {
+    "id": 111,
+    "category": "Sortir & Kualitas",
+    "kanji": "色づき",
+    "reading": "いろづき",
+    "romaji": "irozuki",
+    "meaning": "Tingkat kematangan warna"
+  },
+  {
+    "id": 112,
+    "category": "Sortir & Kualitas",
+    "kanji": "熟す",
+    "reading": "じゅくす",
+    "romaji": "jukusu",
+    "meaning": "Matang (buah)"
+  },
+  {
+    "id": 113,
+    "category": "Sortir & Kualitas",
+    "kanji": "新鮮",
+    "reading": "しんせん",
+    "romaji": "shinsen",
+    "meaning": "Segar"
+  },
+  {
+    "id": 114,
+    "category": "Sortir & Kualitas",
+    "kanji": "虫食い",
+    "reading": "むしくい",
+    "romaji": "mushikui",
+    "meaning": "Bekas dimakan ulat/hama"
+  },
+  {
+    "id": 115,
+    "category": "Sortir & Kualitas",
+    "kanji": "不良品 / 規格外",
+    "reading": "ふりょうひん / きかくがい",
+    "romaji": "furyouhin / kikakugai",
+    "meaning": "Produk cacat / di luar standar"
+  },
+  {
+    "id": 116,
+    "category": "Sortir & Kualitas",
+    "kanji": "重ねる",
+    "reading": "かさねる",
+    "romaji": "kasaneru",
+    "meaning": "Menumpuk (keranjang/kardus)"
+  },
+  {
+    "id": 117,
+    "category": "Sortir & Kualitas",
+    "kanji": "冷蔵庫",
+    "reading": "れいぞうこ",
+    "romaji": "reizouko",
+    "meaning": "Ruang pendingin / kulkas simpan"
+  },
+  {
+    "id": 118,
+    "category": "Sortir & Kualitas",
+    "kanji": "テープ / ラベル",
+    "reading": "てーぷ / らべる",
+    "romaji": "teepu / raberu",
+    "meaning": "Lakban / label stiker"
+  },
+  {
+    "id": 119,
+    "category": "Instruksi Kerja",
+    "kanji": "朝礼",
+    "reading": "ちょうれい",
+    "romaji": "chourei",
+    "meaning": "Apel / briefing pagi"
+  },
+  {
+    "id": 120,
+    "category": "Instruksi Kerja",
+    "kanji": "作業",
+    "reading": "さぎょう",
+    "romaji": "sagyou",
+    "meaning": "Pekerjaan / tugas lapangan"
+  },
+  {
+    "id": 121,
+    "category": "Instruksi Kerja",
+    "kanji": "手順",
+    "reading": "てじゅん",
+    "romaji": "tejun",
+    "meaning": "Urutan langkah kerja"
+  },
+  {
+    "id": 122,
+    "category": "Instruksi Kerja",
+    "kanji": "報告 / 連絡 / 相談",
+    "reading": "ほうこく / れんらく / そうだん",
+    "romaji": "houkoku / renraku / soudan",
+    "meaning": "Lapor / info / konsultasi (Ho-Ren-So)"
+  },
+  {
+    "id": 123,
+    "category": "Instruksi Kerja",
+    "kanji": "確認する",
+    "reading": "かくにんする",
+    "romaji": "kakunin suru",
+    "meaning": "Mengecek / memastikan"
+  },
+  {
+    "id": 124,
+    "category": "Instruksi Kerja",
+    "kanji": "注意する",
+    "reading": "ちゅういする",
+    "romaji": "chuui suru",
+    "meaning": "Berhati-hati / memperhatikan"
+  },
+  {
+    "id": 125,
+    "category": "Instruksi Kerja",
+    "kanji": "急ぐ",
+    "reading": "いそぐ",
+    "romaji": "isogu",
+    "meaning": "Terburu-buru / cepat"
+  },
+  {
+    "id": 126,
+    "category": "Instruksi Kerja",
+    "kanji": "順番に",
+    "reading": "じゅんばんに",
+    "romaji": "junban ni",
+    "meaning": "Secara bergiliran / berurutan"
+  },
+  {
+    "id": 127,
+    "category": "Peralatan & Bahan",
+    "kanji": "竹 / 棒",
+    "reading": "たけ / ぼう",
+    "romaji": "take / bou",
+    "meaning": "Bambu / tongkat"
+  },
+  {
+    "id": 128,
+    "category": "Peralatan & Bahan",
+    "kanji": "ひも / ロープ",
+    "reading": "ひも / ろーぷ",
+    "romaji": "himo / roopu",
+    "meaning": "Tali / tambang"
+  },
+  {
+    "id": 129,
+    "category": "Peralatan & Bahan",
+    "kanji": "ネット",
+    "reading": "ねっと",
+    "romaji": "netto",
+    "meaning": "Jaring"
+  },
+  {
+    "id": 130,
+    "category": "Peralatan & Bahan",
+    "kanji": "シート / ブルーシート",
+    "reading": "しーと / ぶるーしーと",
+    "romaji": "shiito / buruu shiito",
+    "meaning": "Terpal / lembar plastik biru"
+  },
+  {
+    "id": 131,
+    "category": "Peralatan & Bahan",
+    "kanji": "ポリ袋 / ビニール袋",
+    "reading": "ぽりぶくろ / びにーるぶくろ",
+    "romaji": "poribukuro / biniirubukuro",
+    "meaning": "Kantong plastik"
+  },
+  {
+    "id": 132,
+    "category": "Peralatan & Bahan",
+    "kanji": "段ボール",
+    "reading": "だんぼーる",
+    "romaji": "danbooru",
+    "meaning": "Kardus"
+  },
+  {
+    "id": 133,
+    "category": "Peralatan & Bahan",
+    "kanji": "パレット",
+    "reading": "ぱれっと",
+    "romaji": "paretto",
+    "meaning": "Palet kayu/plastik"
+  },
+  {
+    "id": 134,
+    "category": "Peralatan & Bahan",
+    "kanji": "台車",
+    "reading": "だいしゃ",
+    "romaji": "daisha",
+    "meaning": "Troli dorong"
+  },
+  {
+    "id": 135,
+    "category": "Peralatan & Bahan",
+    "kanji": "はかり / 計り",
+    "reading": "はかり",
+    "romaji": "hakari",
+    "meaning": "Timbangan"
+  },
+  {
+    "id": 136,
+    "category": "Peralatan & Bahan",
+    "kanji": "定規 / メジャー",
+    "reading": "じょうぎ / めじゃー",
+    "romaji": "jougi / mejaa",
+    "meaning": "Penggaris / meteran"
+  },
+  {
+    "id": 137,
+    "category": "Peralatan & Bahan",
+    "kanji": "カッター",
+    "reading": "かったー",
+    "romaji": "kattaa",
+    "meaning": "Pisau cutter"
+  },
+  {
+    "id": 138,
+    "category": "Peralatan & Bahan",
+    "kanji": "脚立",
+    "reading": "きゃたつ",
+    "romaji": "kyatatsu",
+    "meaning": "Tangga lipat"
+  },
+  {
+    "id": 139,
+    "category": "Peralatan & Bahan",
+    "kanji": "バケツ",
+    "reading": "ばけつ",
+    "romaji": "baketsu",
+    "meaning": "Ember"
+  },
+  {
+    "id": 140,
+    "category": "Peralatan & Bahan",
+    "kanji": "雑巾 / タオル",
+    "reading": "ぞうきん / たおる",
+    "romaji": "zoukin / taoru",
+    "meaning": "Kain lap / handuk"
+  },
+  {
+    "id": 141,
+    "category": "Peralatan & Bahan",
+    "kanji": "ほうき / ちりとり",
+    "reading": "ほうき / ちりとり",
+    "romaji": "houki / chiritori",
+    "meaning": "Sapu / pengki"
+  },
+  {
+    "id": 142,
+    "category": "Peralatan & Bahan",
+    "kanji": "倉庫",
+    "reading": "そうこ",
+    "romaji": "souko",
+    "meaning": "Gudang"
+  },
+  {
+    "id": 143,
+    "category": "Peralatan & Bahan",
+    "kanji": "作業場",
+    "reading": "さぎょうば",
+    "romaji": "sagyouba",
+    "meaning": "Area kerja / tempat sortir"
+  },
+  {
+    "id": 144,
+    "category": "Proses Kerja",
+    "kanji": "育苗",
+    "reading": "いくびょう",
+    "romaji": "ikubyou",
+    "meaning": "Pembibitan"
+  },
+  {
+    "id": 145,
+    "category": "Proses Kerja",
+    "kanji": "田植え",
+    "reading": "たうえ",
+    "romaji": "taue",
+    "meaning": "Tanam padi"
+  },
+  {
+    "id": 146,
+    "category": "Proses Kerja",
+    "kanji": "稲刈り",
+    "reading": "いねかり",
+    "romaji": "inekari",
+    "meaning": "Panen padi"
+  },
+  {
+    "id": 147,
+    "category": "Proses Kerja",
+    "kanji": "脱穀",
+    "reading": "だっこく",
+    "romaji": "dakkoku",
+    "meaning": "Perontokan gabah"
+  },
+  {
+    "id": 148,
+    "category": "Mesin",
+    "kanji": "乾燥機",
+    "reading": "かんそうき",
+    "romaji": "kansouki",
+    "meaning": "Mesin pengering gabah"
+  },
+  {
+    "id": 149,
+    "category": "Proses Kerja",
+    "kanji": "追肥",
+    "reading": "ついひ",
+    "romaji": "tsuihi",
+    "meaning": "Pemupukan susulan"
+  },
+  {
+    "id": 150,
+    "category": "Proses Kerja",
+    "kanji": "元肥",
+    "reading": "もとごえ",
+    "romaji": "motogoe",
+    "meaning": "Pupuk dasar"
+  },
+  {
+    "id": 151,
+    "category": "Proses Kerja",
+    "kanji": "土寄せ",
+    "reading": "つちよせ",
+    "romaji": "tsuchiyose",
+    "meaning": "Pembumbunan tanah ke pangkal"
+  },
+  {
+    "id": 152,
+    "category": "Proses Kerja",
+    "kanji": "芽かき",
+    "reading": "めかき",
+    "romaji": "mekaki",
+    "meaning": "Membuang tunas liar/samping"
+  },
+  {
+    "id": 153,
+    "category": "Bagian & Gangguan",
+    "kanji": "わき芽",
+    "reading": "わきめ",
+    "romaji": "wakime",
+    "meaning": "Tunas ketiak/samping"
+  },
+  {
+    "id": 154,
+    "category": "Proses Kerja",
+    "kanji": "摘葉",
+    "reading": "てきよう",
+    "romaji": "tekiyou",
+    "meaning": "Perompesan / pengurangan daun"
+  },
+  {
+    "id": 155,
+    "category": "Proses Kerja",
+    "kanji": "摘芯",
+    "reading": "てきしん",
+    "romaji": "tekishin",
+    "meaning": "Pemangkasan pucuk"
+  },
+  {
+    "id": 156,
+    "category": "Proses Kerja",
+    "kanji": "袋かけ",
+    "reading": "ふくろかけ",
+    "romaji": "fukurokake",
+    "meaning": "Membungkus buah di pohon"
+  },
+  {
+    "id": 157,
+    "category": "Proses Kerja",
+    "kanji": "芯止め",
+    "reading": "しんどめ",
+    "romaji": "shindome",
+    "meaning": "Menghentikan pertumbuhan pucuk"
+  },
+  {
+    "id": 158,
+    "category": "Proses Kerja",
+    "kanji": "連作",
+    "reading": "れんさく",
+    "romaji": "rensaku",
+    "meaning": "Tanam berulang di lahan sama"
+  },
+  {
+    "id": 159,
+    "category": "Proses Kerja",
+    "kanji": "輪作",
+    "reading": "りんさく",
+    "romaji": "rinsaku",
+    "meaning": "Rotasi tanaman"
+  },
+  {
+    "id": 160,
+    "category": "Bagian & Gangguan",
+    "kanji": "発芽",
+    "reading": "はつが",
+    "romaji": "hatsuga",
+    "meaning": "Perkecambahan"
+  },
+  {
+    "id": 161,
+    "category": "Bagian & Gangguan",
+    "kanji": "開花",
+    "reading": "かいか",
+    "romaji": "kaika",
+    "meaning": "Berbunga / mekar"
+  },
+  {
+    "id": 162,
+    "category": "Bagian & Gangguan",
+    "kanji": "結実",
+    "reading": "けつじつ",
+    "romaji": "ketsujitsu",
+    "meaning": "Berbuah"
+  },
+  {
+    "id": 163,
+    "category": "Hama & Penyakit",
+    "kanji": "アブラムシ",
+    "reading": "あぶらむし",
+    "romaji": "aburamushi",
+    "meaning": "Kutu daun"
+  },
+  {
+    "id": 164,
+    "category": "Hama & Penyakit",
+    "kanji": "ハダニ",
+    "reading": "はだに",
+    "romaji": "hadani",
+    "meaning": "Tungau laba-laba"
+  },
+  {
+    "id": 165,
+    "category": "Hama & Penyakit",
+    "kanji": "アオムシ",
+    "reading": "あおむし",
+    "romaji": "aomushi",
+    "meaning": "Ulat hijau"
+  },
+  {
+    "id": 166,
+    "category": "Hama & Penyakit",
+    "kanji": "イモムシ",
+    "reading": "いもむし",
+    "romaji": "imomushi",
+    "meaning": "Ulat besar"
+  },
+  {
+    "id": 167,
+    "category": "Hama & Penyakit",
+    "kanji": "ナメクジ",
+    "reading": "なめくじ",
+    "romaji": "namekuji",
+    "meaning": "Siput tanpa cangkang"
+  },
+  {
+    "id": 168,
+    "category": "Hama & Penyakit",
+    "kanji": "カラス",
+    "reading": "からす",
+    "romaji": "karasu",
+    "meaning": "Burung gagak (hama buah)"
+  },
+  {
+    "id": 169,
+    "category": "Hama & Penyakit",
+    "kanji": "カビ",
+    "reading": "かび",
+    "romaji": "kabi",
+    "meaning": "Jamur / kapang"
+  },
+  {
+    "id": 170,
+    "category": "Hama & Penyakit",
+    "kanji": "うどんこ病",
+    "reading": "うどんこびょう",
+    "romaji": "udonkobyou",
+    "meaning": "Penyakit embun tepung"
+  },
+  {
+    "id": 171,
+    "category": "Hama & Penyakit",
+    "kanji": "モザイク病",
+    "reading": "もざいくびょう",
+    "romaji": "mozaikubyou",
+    "meaning": "Penyakit mosaik virus"
+  },
+  {
+    "id": 172,
+    "category": "Hama & Penyakit",
+    "kanji": "根腐れ",
+    "reading": "ねぐされ",
+    "romaji": "negusare",
+    "meaning": "Busuk akar"
+  },
+  {
+    "id": 173,
+    "category": "Hama & Penyakit",
+    "kanji": "しおれる",
+    "reading": "しおれる",
+    "romaji": "shioreru",
+    "meaning": "Layu (kurang air)"
+  },
+  {
+    "id": 174,
+    "category": "Hama & Penyakit",
+    "kanji": "日焼け",
+    "reading": "ひやけ",
+    "romaji": "hiyake",
+    "meaning": "Terbakar matahari (buah/daun)"
+  },
+  {
+    "id": 175,
+    "category": "Hama & Penyakit",
+    "kanji": "凍害",
+    "reading": "とうがい",
+    "romaji": "tougai",
+    "meaning": "Kerusakan akibat beku"
+  },
+  {
+    "id": 176,
+    "category": "Hama & Penyakit",
+    "kanji": "割れ",
+    "reading": "われ",
+    "romaji": "ware",
+    "meaning": "Retak / pecah (buah/umbi)"
+  },
+  {
+    "id": 177,
+    "category": "Hama & Penyakit",
+    "kanji": "変色",
+    "reading": "へんしょく",
+    "romaji": "henshoku",
+    "meaning": "Perubahan warna"
+  },
+  {
+    "id": 178,
+    "category": "Peternakan",
+    "kanji": "牛 / 乳牛 / 肉牛",
+    "reading": "うし / にゅうぎゅう / にくぎゅう",
+    "romaji": "ushi / nyuugyuu / nikugyuu",
+    "meaning": "Sapi / sapi perah / sapi potong"
+  },
+  {
+    "id": 179,
+    "category": "Peternakan",
+    "kanji": "豚",
+    "reading": "ぶた",
+    "romaji": "buta",
+    "meaning": "Babi"
+  },
+  {
+    "id": 180,
+    "category": "Peternakan",
+    "kanji": "鶏",
+    "reading": "にわとり",
+    "romaji": "niwatori",
+    "meaning": "Ayam"
+  },
+  {
+    "id": 181,
+    "category": "Peternakan",
+    "kanji": "餌 / 飼料",
+    "reading": "えさ / しりょう",
+    "romaji": "esa / shiryou",
+    "meaning": "Pakan ternak"
+  },
+  {
+    "id": 182,
+    "category": "Peternakan",
+    "kanji": "給餌",
+    "reading": "きゅうじ",
+    "romaji": "kyuuji",
+    "meaning": "Memberi makan ternak"
+  },
+  {
+    "id": 183,
+    "category": "Peternakan",
+    "kanji": "搾乳",
+    "reading": "さくにゅう",
+    "romaji": "sakunyuu",
+    "meaning": "Memerah susu"
+  },
+  {
+    "id": 184,
+    "category": "Peternakan",
+    "kanji": "卵",
+    "reading": "たまご",
+    "romaji": "tamago",
+    "meaning": "Telur"
+  },
+  {
+    "id": 185,
+    "category": "Peternakan",
+    "kanji": "牛舎 / 豚舎 / 鶏舎",
+    "reading": "ぎゅうしゃ / とんしゃ / けいしゃ",
+    "romaji": "gyuusha / tonsha / keisha",
+    "meaning": "Kandang sapi / babi / ayam"
+  },
+  {
+    "id": 186,
+    "category": "Peternakan",
+    "kanji": "ふん / 排せつ物",
+    "reading": "ふん / はいせつぶつ",
+    "romaji": "fun / haisetsubutsu",
+    "meaning": "Kotoran ternak"
+  },
+  {
+    "id": 187,
+    "category": "Peternakan",
+    "kanji": "清掃",
+    "reading": "せいそう",
+    "romaji": "seisou",
+    "meaning": "Pembersihan (kandang/area)"
+  },
+  {
+    "id": 188,
+    "category": "Peternakan",
+    "kanji": "出産 / 分娩",
+    "reading": "しゅっさん / ぶんべん",
+    "romaji": "shussan / bunben",
+    "meaning": "Melahirkan (ternak)"
+  },
+  {
+    "id": 189,
+    "category": "Peternakan",
+    "kanji": "ワクチン",
+    "reading": "わくちん",
+    "romaji": "wakuchin",
+    "meaning": "Vaksin"
+  },
+  {
+    "id": 190,
+    "category": "Kata Sifat",
+    "kanji": "深い / 浅い",
+    "reading": "ふかい / あさい",
+    "romaji": "fukai / asai",
+    "meaning": "Dalam / dangkal (tanah/lubang)"
+  },
+  {
+    "id": 191,
+    "category": "Kata Sifat",
+    "kanji": "硬い / 柔らかい",
+    "reading": "かたい / やわらかい",
+    "romaji": "katai / yawarakai",
+    "meaning": "Keras / lunak"
+  },
+  {
+    "id": 192,
+    "category": "Kata Sifat",
+    "kanji": "太い / 細い",
+    "reading": "ふとい / ほそい",
+    "romaji": "futoi / hosoi",
+    "meaning": "Tebal/besar / tipis/kecil (batang)"
+  },
+  {
+    "id": 193,
+    "category": "Kata Sifat",
+    "kanji": "長い / 短い",
+    "reading": "ながい / みじかい",
+    "romaji": "nagai / mijikai",
+    "meaning": "Panjang / pendek"
+  },
+  {
+    "id": 194,
+    "category": "Kata Sifat",
+    "kanji": "重い / 軽い",
+    "reading": "おもい / かるい",
+    "romaji": "omoi / karui",
+    "meaning": "Berat / ringan"
+  },
+  {
+    "id": 195,
+    "category": "Kata Sifat",
+    "kanji": "強い / 弱い",
+    "reading": "つよい / よわい",
+    "romaji": "tsuyoi / yowai",
+    "meaning": "Kuat / lemah"
+  },
+  {
+    "id": 196,
+    "category": "Kata Sifat",
+    "kanji": "広い / 狭い",
+    "reading": "ひろい / せまい",
+    "romaji": "hiroi / semai",
+    "meaning": "Luas / sempit"
+  },
+  {
+    "id": 197,
+    "category": "Kata Sifat",
+    "kanji": "きれい / 汚い",
+    "reading": "きれい / きたない",
+    "romaji": "kirei / kitanai",
+    "meaning": "Bersih / kotor"
+  },
+  {
+    "id": 198,
+    "category": "Kata Sifat",
+    "kanji": "まっすぐ / 曲がる",
+    "reading": "まっすぐ / まがる",
+    "romaji": "massugu / magaru",
+    "meaning": "Lurus / bengkok"
+  },
+  {
+    "id": 199,
+    "category": "Kata Sifat",
+    "kanji": "多い / 少ない",
+    "reading": "おおい / すくない",
+    "romaji": "ooi / sukunai",
+    "meaning": "Banyak / sedikit"
+  },
+  {
+    "id": 200,
+    "category": "Kata Sifat",
+    "kanji": "ちょうど",
+    "reading": "ちょうど",
+    "romaji": "choudo",
+    "meaning": "Pas / tepat"
+  },
+  {
+    "id": 201,
+    "category": "Kata Sifat",
+    "kanji": "やさしく / 丁寧に",
+    "reading": "やさしく / ていねいに",
+    "romaji": "yasashiku / teinei ni",
+    "meaning": "Dengan lembut / dengan hati-hati"
+  },
+  {
+    "id": 202,
+    "category": "Kata Sifat",
+    "kanji": "しっかり",
+    "reading": "しっかり",
+    "romaji": "shikkari",
+    "meaning": "Dengan kuat / mantap"
+  },
+  {
+    "id": 203,
+    "category": "Aturan & Shift",
+    "kanji": "出勤 / 退勤",
+    "reading": "しゅっきん / たいきん",
+    "romaji": "shukkin / taikin",
+    "meaning": "Masuk kerja / pulang kerja"
+  },
+  {
+    "id": 204,
+    "category": "Aturan & Shift",
+    "kanji": "遅刻 / 欠勤",
+    "reading": "ちこく / けっきん",
+    "romaji": "chikoku / kekkin",
+    "meaning": "Terlambat / tidak masuk kerja"
+  },
+  {
+    "id": 205,
+    "category": "Aturan & Shift",
+    "kanji": "残業",
+    "reading": "ざんぎょう",
+    "romaji": "zangyou",
+    "meaning": "Lembur"
+  },
+  {
+    "id": 206,
+    "category": "Aturan & Shift",
+    "kanji": "休日 / 休み",
+    "reading": "きゅうじつ / やすみ",
+    "romaji": "kyuujitsu / yasumi",
+    "meaning": "Hari libur"
+  },
+  {
+    "id": 207,
+    "category": "Aturan & Shift",
+    "kanji": "昼休み",
+    "reading": "ひるやすみ",
+    "romaji": "hiruyasumi",
+    "meaning": "Istirahat siang"
+  },
+  {
+    "id": 208,
+    "category": "Aturan & Shift",
+    "kanji": "責任者 / リーダー",
+    "reading": "せきにんしゃ / りーだー",
+    "romaji": "sekininsha / riidaa",
+    "meaning": "Penanggung jawab / ketua tim"
+  },
+  {
+    "id": 209,
+    "category": "Aturan & Shift",
+    "kanji": "農家",
+    "reading": "のうか",
+    "romaji": "nouka",
+    "meaning": "Petani / pemilik lahan"
+  },
+  {
+    "id": 210,
+    "category": "Aturan & Shift",
+    "kanji": "同僚 / 先輩",
+    "reading": "どうりょう / せんぱい",
+    "romaji": "douryou / senpai",
+    "meaning": "Rekan kerja / senior"
+  },
+  {
+    "id": 211,
+    "category": "Aturan & Shift",
+    "kanji": "道具",
+    "reading": "どうぐ",
+    "romaji": "dougu",
+    "meaning": "Alat-alat"
+  },
+  {
+    "id": 212,
+    "category": "Aturan & Shift",
+    "kanji": "故障",
+    "reading": "こしょう",
+    "romaji": "koshou",
+    "meaning": "Rusak (mesin)"
+  },
+  {
+    "id": 213,
+    "category": "Aturan & Shift",
+    "kanji": "修理",
+    "reading": "しゅうり",
+    "romaji": "shuuri",
+    "meaning": "Perbaikan"
+  },
+  {
+    "id": 214,
+    "category": "Aturan & Shift",
+    "kanji": "整理・整頓",
+    "reading": "せいり・せいとん",
+    "romaji": "seiri・seiton",
+    "meaning": "Memilah & menata rapi (5S)"
+  },
+  {
+    "id": 215,
+    "category": "Aturan & Shift",
+    "kanji": "手洗い / うがい",
+    "reading": "てあらい / うがい",
+    "romaji": "tearai / ugai",
+    "meaning": "Cuci tangan / berkumur"
+  },
+  {
+    "id": 216,
+    "category": "Aturan & Shift",
+    "kanji": "救急箱",
+    "reading": "きゅうきゅうばこ",
+    "romaji": "kyuukyuubako",
+    "meaning": "Kotak P3K"
+  },
+  {
+    "id": 217,
+    "category": "Aturan & Shift",
+    "kanji": "けが",
+    "reading": "けが",
+    "romaji": "kega",
+    "meaning": "Cedera / luka"
+  },
+  {
+    "id": 218,
+    "category": "Aturan & Shift",
+    "kanji": "事故",
+    "reading": "じこ",
+    "romaji": "jiko",
+    "meaning": "Kecelakaan"
+  },
+  {
+    "id": 219,
+    "category": "Aturan & Shift",
+    "kanji": "記録",
+    "reading": "きろく",
+    "romaji": "kiroku",
+    "meaning": "Catatan / laporan harian"
+  },
+  {
+    "id": 220,
+    "category": "Aturan & Shift",
+    "kanji": "目標",
+    "reading": "もくひょう",
+    "romaji": "mokuhyou",
+    "meaning": "Target"
+  },
+  {
+    "id": 221,
+    "category": "Aturan & Shift",
+    "kanji": "規則 / ルール",
+    "reading": "きそく / るーる",
+    "romaji": "kisoku / ruuru",
+    "meaning": "Peraturan / tata tertib kerja"
+  }
+];
+
+    const STORAGE_KEY = "kotoba_pertanian_progress_v1";
+    const CATEGORIES = ["Semua", ...Array.from(new Set(KOTOBA.map(item => item.category)))];
+
+    let state = {
+      view: "card",
+      category: "Semua",
+      unmasteredOnly: false,
+      showFurigana: true,
+      showRomaji: true,
+      jpToId: true,
+      search: "",
+      deckOrder: KOTOBA.map(item => item.id),
+      currentIndex: 0,
+      flipped: false,
+      statusMap: {} // id -> "mastered" | "review"
+    };
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === "object") {
+          state.statusMap = parsed;
+        }
+      }
+    } catch (e) {}
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.statusMap));
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("opacity-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("opacity-0"), 1800);
+    }
+
+    function getItemById(id) {
+      return KOTOBA.find(item => item.id === id);
+    }
+
+    function getFilteredDeck() {
+      const items = state.deckOrder.map(getItemById).filter(Boolean);
+      return items.filter(item => {
+        if (state.category !== "Semua" && item.category !== state.category) return false;
+        if (state.unmasteredOnly && state.statusMap[item.id] === "mastered") return false;
+        if (state.view === "list" && state.search.trim()) {
+          const q = state.search.toLowerCase().trim();
+          const hit =
+            item.kanji.toLowerCase().includes(q) ||
+            item.reading.toLowerCase().includes(q) ||
+            item.romaji.toLowerCase().includes(q) ||
+            item.meaning.toLowerCase().includes(q) ||
+            item.category.toLowerCase().includes(q);
+          if (!hit) return false;
+        }
+        return true;
+      });
+    }
+
+    function speakJapanese(text) {
+      const clean = text.split("/")[0].trim();
+      if (!("speechSynthesis" in window)) {
+        showToast("Browser tidak mendukung fitur suara.");
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.lang = "ja-JP";
+        utter.rate = 0.9;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        showToast("Tidak bisa memutar suara.");
+      }
+    }
+
+    function renderCategories() {
+      const container = document.getElementById("categoryFilters");
+      container.innerHTML = "";
+      CATEGORIES.forEach(cat => {
+        const count = cat === "Semua"
+          ? KOTOBA.length
+          : KOTOBA.filter(i => i.category === cat).length;
+        const active = state.category === cat;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = active
+          ? "shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1f5135] text-white shadow-sm transition"
+          : "shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white border border-[#dfe6dc] text-[#475569] hover:bg-[#e6f0ea] transition";
+        btn.textContent = `${cat} (${count})`;
+        btn.addEventListener("click", () => {
+          state.category = cat;
+          state.currentIndex = 0;
+          state.flipped = false;
+          render();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderProgress() {
+      const mastered = KOTOBA.filter(item => state.statusMap[item.id] === "mastered").length;
+      const pct = KOTOBA.length ? Math.round((mastered / KOTOBA.length) * 100) : 0;
+      document.getElementById("masteredCountLabel").textContent = `${mastered} / ${KOTOBA.length} hafal`;
+      document.getElementById("progressPercent").textContent = `${pct}%`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    }
+
+    function renderCardView() {
+      const deck = getFilteredDeck();
+      const emptyEl = document.getElementById("emptyState");
+      const stageEl = document.getElementById("deckStage");
+
+      if (deck.length === 0) {
+        emptyEl.classList.remove("hidden");
+        stageEl.classList.add("hidden");
+        return;
+      }
+
+      emptyEl.classList.add("hidden");
+      stageEl.classList.remove("hidden");
+
+      if (state.currentIndex >= deck.length) state.currentIndex = 0;
+      if (state.currentIndex < 0) state.currentIndex = deck.length - 1;
+
+      const card = deck[state.currentIndex];
+      const status = state.statusMap[card.id];
+
+      document.getElementById("cardCounter").textContent = `Kartu ${state.currentIndex + 1} / ${deck.length}`;
+      const badge = document.getElementById("cardMasteryBadge");
+      if (status === "mastered") {
+        badge.textContent = "Sudah Hafal";
+        badge.className = "px-2.5 py-0.5 rounded-full font-semibold bg-[#e6f0ea] text-[#1f5135]";
+      } else if (status === "review") {
+        badge.textContent = "Perlu Diulang";
+        badge.className = "px-2.5 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-800";
+      } else {
+        badge.textContent = "Belum Dinilai";
+        badge.className = "px-2.5 py-0.5 rounded-full font-semibold bg-[#f1f5f9] text-[#475569]";
+      }
+
+      const inner = document.getElementById("flashcard");
+      inner.classList.toggle("flipped", state.flipped);
+
+      document.getElementById("frontCategory").textContent = card.category;
+      document.getElementById("backCategory").textContent = card.category;
+
+      const frontSubTop = document.getElementById("frontSubTop");
+      const frontMain = document.getElementById("frontMain");
+      const frontSubBottom = document.getElementById("frontSubBottom");
+      const speakFrontBtn = document.getElementById("btnSpeakFront");
+
+      if (state.jpToId) {
+        frontMain.textContent = card.kanji;
+        frontSubTop.textContent = state.showFurigana ? card.reading : "";
+        frontSubBottom.textContent = state.showRomaji ? card.romaji : "";
+        speakFrontBtn.classList.remove("hidden");
+        document.getElementById("backMain").textContent = card.meaning;
+        document.getElementById("backJp").textContent = card.kanji;
+        document.getElementById("backReading").textContent = card.reading;
+        document.getElementById("backRomaji").textContent = card.romaji;
+        document.getElementById("backHint").textContent = "Arti dalam Bahasa Indonesia";
+      } else {
+        frontMain.textContent = card.meaning;
+        frontSubTop.textContent = "Terjemahkan ke Bahasa Jepang";
+        frontSubBottom.textContent = "";
+        speakFrontBtn.classList.add("hidden");
+        document.getElementById("backMain").textContent = card.kanji;
+        document.getElementById("backJp").textContent = state.showFurigana ? card.reading : "";
+        document.getElementById("backReading").textContent = state.showRomaji ? card.romaji : "";
+        document.getElementById("backRomaji").textContent = card.meaning;
+        document.getElementById("backHint").textContent = "Kosakata Bahasa Jepang";
+      }
+    }
+
+    function renderListView() {
+      const deck = getFilteredDeck();
+      const grid = document.getElementById("wordGrid");
+      document.getElementById("listCount").textContent = `Menampilkan ${deck.length} kata`;
+      grid.innerHTML = "";
+
+      if (deck.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white border border-[#dfe6dc] rounded-2xl p-8 text-center text-sm text-[#64748b]">Tidak ada kosakata yang cocok dengan pencarian.</div>`;
+        return;
+      }
+
+      deck.forEach(item => {
+        const status = state.statusMap[item.id];
+        const card = document.createElement("div");
+        card.className = "bg-white border border-[#dfe6dc] rounded-2xl p-4 flex flex-col justify-between gap-3 shadow-sm hover:border-[#1f5135]/40 transition";
+
+        const top = document.createElement("div");
+        top.innerHTML = `
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#e6f0ea] text-[#1f5135]">${item.category}</span>
+            <button type="button" data-speak="${item.kanji}" class="text-xs px-2 py-0.5 rounded-md bg-[#f6f8f3] border border-[#dfe6dc] text-[#1f5135] hover:bg-[#e6f0ea]">🔊</button>
+          </div>
+          <p class="text-xl font-bold text-[#1e293b] jp-text">${item.kanji}</p>
+          ${state.showFurigana ? `<p class="text-xs text-[#475569] jp-text mt-0.5">${item.reading}</p>` : ""}
+          ${state.showRomaji ? `<p class="text-xs text-[#64748b] italic">${item.romaji}</p>` : ""}
+          <p class="text-sm font-semibold text-[#1f5135] mt-2">${item.meaning}</p>
+        `;
+
+        const bottom = document.createElement("div");
+        bottom.className = "pt-2 border-t border-[#f1f5f9] flex items-center justify-between gap-2";
+
+        const statusBtn = document.createElement("button");
+        statusBtn.type = "button";
+        if (status === "mastered") {
+          statusBtn.className = "w-full py-1.5 rounded-lg text-xs font-semibold bg-[#e6f0ea] text-[#1f5135] hover:bg-[#d6e7dd] transition";
+          statusBtn.textContent = "✓ Sudah Hafal (klik untuk reset)";
+          statusBtn.addEventListener("click", () => {
+            delete state.statusMap[item.id];
+            saveProgress();
+            render();
+          });
+        } else {
+          statusBtn.className = "w-full py-1.5 rounded-lg text-xs font-semibold border border-[#dfe6dc] bg-[#f6f8f3] text-[#334155] hover:bg-[#1f5135] hover:text-white hover:border-[#1f5135] transition";
+          statusBtn.textContent = status === "review" ? "Perlu Diulang • Tandai Hafal" : "Tandai Sudah Hafal";
+          statusBtn.addEventListener("click", () => {
+            state.statusMap[item.id] = "mastered";
+            saveProgress();
+            render();
+          });
+        }
+
+        const speakBtn = top.querySelector("[data-speak]");
+        speakBtn.addEventListener("click", () => speakJapanese(item.reading));
+
+        bottom.appendChild(statusBtn);
+        card.appendChild(top);
+        card.appendChild(bottom);
+        grid.appendChild(card);
+      });
+    }
+
+    function render() {
+      renderProgress();
+      renderCategories();
+
+      const btnCard = document.getElementById("btnViewCard");
+      const btnList = document.getElementById("btnViewList");
+      const cardView = document.getElementById("cardView");
+      const listView = document.getElementById("listView");
+
+      if (state.view === "card") {
+        btnCard.className = "px-2.5 py-1 rounded-lg text-[11px] font-semibold transition bg-[#1f5135] text-white";
+        btnList.className = "px-2.5 py-1 rounded-lg text-[11px] font-semibold transition bg-[#e6f0ea] text-[#1f5135] hover:bg-[#d6e7dd]";
+        cardView.classList.remove("hidden");
+        listView.classList.add("hidden");
+        renderCardView();
+      } else {
+        btnList.className = "px-2.5 py-1 rounded-lg text-[11px] font-semibold transition bg-[#1f5135] text-white";
+        btnCard.className = "px-2.5 py-1 rounded-lg text-[11px] font-semibold transition bg-[#e6f0ea] text-[#1f5135] hover:bg-[#d6e7dd]";
+        listView.classList.remove("hidden");
+        cardView.classList.add("hidden");
+        renderListView();
+      }
+
+      document.getElementById("btnDirection").textContent = state.jpToId
+        ? "Jepang → Indonesia"
+        : "Indonesia → Jepang";
+    }
+
+    function markCurrent(status) {
+      const deck = getFilteredDeck();
+      if (!deck.length) return;
+      const card = deck[state.currentIndex];
+      state.statusMap[card.id] = status;
+      saveProgress();
+      showToast(status === "mastered" ? "Ditandai Sudah Hafal" : "Ditandai Perlu Diulang");
+      state.flipped = false;
+      if (!state.unmasteredOnly || status !== "mastered") {
+        state.currentIndex = (state.currentIndex + 1) % deck.length;
+      }
+      render();
+    }
+
+    function shuffleDeck() {
+      for (let i = state.deckOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.deckOrder[i], state.deckOrder[j]] = [state.deckOrder[j], state.deckOrder[i]];
+      }
+      state.currentIndex = 0;
+      state.flipped = false;
+      showToast("Urutan kartu diacak");
+      render();
+    }
+
+    // Event bindings
+    document.getElementById("btnViewCard").addEventListener("click", () => { state.view = "card"; render(); });
+    document.getElementById("btnViewList").addEventListener("click", () => { state.view = "list"; render(); });
+
+    document.getElementById("toggleFurigana").addEventListener("change", e => { state.showFurigana = e.target.checked; render(); });
+    document.getElementById("toggleRomaji").addEventListener("change", e => { state.showRomaji = e.target.checked; render(); });
+    document.getElementById("toggleUnmasteredOnly").addEventListener("change", e => {
+      state.unmasteredOnly = e.target.checked;
+      state.currentIndex = 0;
+      state.flipped = false;
+      render();
+    });
+
+    document.getElementById("btnDirection").addEventListener("click", () => {
+      state.jpToId = !state.jpToId;
+      state.flipped = false;
+      render();
+    });
+
+    document.getElementById("btnShuffle").addEventListener("click", shuffleDeck);
+
+    document.getElementById("btnResetProgress").addEventListener("click", () => {
+      state.statusMap = {};
+      state.currentIndex = 0;
+      state.flipped = false;
+      saveProgress();
+      showToast("Semua progres direset");
+      render();
+    });
+
+    document.getElementById("btnShowAllFromEmpty").addEventListener("click", () => {
+      state.unmasteredOnly = false;
+      document.getElementById("toggleUnmasteredOnly").checked = false;
+      state.currentIndex = 0;
+      state.flipped = false;
+      render();
+    });
+
+    document.getElementById("flashcard").addEventListener("click", e => {
+      if (e.target.closest("button")) return;
+      state.flipped = !state.flipped;
+      document.getElementById("flashcard").classList.toggle("flipped", state.flipped);
+    });
+
+    document.getElementById("btnSpeakFront").addEventListener("click", e => {
+      e.stopPropagation();
+      const deck = getFilteredDeck();
+      if (deck[state.currentIndex]) speakJapanese(deck[state.currentIndex].reading);
+    });
+
+    document.getElementById("btnSpeakBack").addEventListener("click", e => {
+      e.stopPropagation();
+      const deck = getFilteredDeck();
+      if (deck[state.currentIndex]) speakJapanese(deck[state.currentIndex].reading);
+    });
+
+    document.getElementById("btnPrev").addEventListener("click", () => {
+      const deck = getFilteredDeck();
+      if (!deck.length) return;
+      state.currentIndex = (state.currentIndex - 1 + deck.length) % deck.length;
+      state.flipped = false;
+      renderCardView();
+    });
+
+    document.getElementById("btnNext").addEventListener("click", () => {
+      const deck = getFilteredDeck();
+      if (!deck.length) return;
+      state.currentIndex = (state.currentIndex + 1) % deck.length;
+      state.flipped = false;
+      renderCardView();
+    });
+
+    document.getElementById("btnMarkReview").addEventListener("click", () => markCurrent("review"));
+    document.getElementById("btnMarkMastered").addEventListener("click", () => markCurrent("mastered"));
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+      state.search = e.target.value;
+      renderListView();
+    });
+
+    document.addEventListener("keydown", e => {
+      if (state.view !== "card") return;
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        state.flipped = !state.flipped;
+        document.getElementById("flashcard").classList.toggle("flipped", state.flipped);
+      } else if (e.key === "ArrowRight") {
+        document.getElementById("btnNext").click();
+      } else if (e.key === "ArrowLeft") {
+        document.getElementById("btnPrev").click();
+      } else if (e.key === "1") {
+        markCurrent("review");
+      } else if (e.key === "2") {
+        markCurrent("mastered");
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
